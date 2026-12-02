@@ -34,3 +34,18 @@ def migrate_marketplace(engine: Engine) -> None:
             "CREATE UNIQUE INDEX IF NOT EXISTS ux_orders_marketplace_order_id "
             "ON orders (marketplace_order_id)"
         )
+
+
+def migrate_gifts(engine: Engine) -> None:
+    """Add gift fields with regular-order defaults, keeping historical rows."""
+    with engine.begin() as connection:
+        connection.exec_driver_sql("BEGIN IMMEDIATE")
+        columns = {column["name"] for column in inspect(connection).get_columns("orders")}
+        if "is_gift" not in columns:
+            connection.exec_driver_sql(
+                "ALTER TABLE orders ADD COLUMN is_gift BOOLEAN NOT NULL DEFAULT 0"
+            )
+        if "gift_message" not in columns:
+            connection.exec_driver_sql(
+                "ALTER TABLE orders ADD COLUMN gift_message VARCHAR(200) NOT NULL DEFAULT ''"
+            )
