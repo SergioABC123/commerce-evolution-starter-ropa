@@ -430,6 +430,18 @@ textarea {
   background: white;
 }
 
+.form-card label[hidden] { display: none; }
+
+.form-card .gift-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.form-card .gift-toggle input[type="checkbox"] {
+  width: auto;
+  margin: 0;
+}
+
 label small {
   display: block;
   font-weight: 400;
