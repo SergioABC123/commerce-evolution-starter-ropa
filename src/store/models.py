@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from sqlalchemy import DateTime, ForeignKey, Index, Integer, String, Text, text
+from sqlalchemy import Boolean, DateTime, ForeignKey, Index, Integer, String, Text, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base
@@ -36,6 +36,8 @@ class Order(Base):
         String(30), default="storefront", server_default=text("'storefront'")
     )
     marketplace_order_id: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    is_gift: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default=text("0"))
+    gift_message: Mapped[str] = mapped_column(String(200), nullable=False, default="", server_default=text("''"))
     fulfillment_method: Mapped[str] = mapped_column(
         String(30), default=STANDARD, server_default=text("'standard'")
     )
