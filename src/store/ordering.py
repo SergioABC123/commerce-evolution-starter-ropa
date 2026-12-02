@@ -39,6 +39,8 @@ class OrderRequest:
     items: tuple[RequestedItem, ...]
     source: str = "storefront"
     marketplace_order_id: str | None = None
+    is_gift: bool = False
+    gift_message: str = ""
 
 
 @dataclass(frozen=True)
@@ -63,6 +65,18 @@ def place_order(
     """
     if request.source not in ("storefront", "marketplace"):
         raise OrderingError("Invalid order source.")
+
+    # Gift metadata is optional and belongs to the web checkout, not the marketplace.
+    if not isinstance(request.is_gift, bool):
+        raise OrderingError("Gift selection must be a boolean.")
+    if not isinstance(request.gift_message, str):
+        raise OrderingError("Gift message must be text.")
+    if request.source == "marketplace" and (request.is_gift or request.gift_message):
+        raise OrderingError("Marketplace orders cannot specify gift information.")
+    if request.is_gift and len(request.gift_message) > 200:
+        raise OrderingError("Gift message must be 200 characters or fewer.")
+    is_gift = request.is_gift
+    gift_message = request.gift_message.strip() if is_gift else ""
 
     external_id = request.marketplace_order_id
     if request.source == "marketplace":
@@ -130,6 +144,8 @@ def place_order(
         total_cents=total,
         payment_reference=payment_reference,
         status="confirmed",
+        is_gift=is_gift,
+        gift_message=gift_message,
     )
     if request.source == "marketplace":
         order.order_source = "marketplace"

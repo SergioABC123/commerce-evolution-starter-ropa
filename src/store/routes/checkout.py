@@ -46,6 +46,8 @@ def place_order():
     customer_email = request.form.get("customer_email", "").strip()
     shipping_address = request.form.get("shipping_address", "").strip()
     payment_token = request.form.get("payment_token", "").strip()
+    is_gift = request.form.get("is_gift") == "1"
+    gift_message = request.form.get("gift_message", "")
 
     # Missing field preserves the M1 checkout contract; explicit invalid values fail.
     try:
@@ -75,6 +77,8 @@ def place_order():
                 shipping_address=shipping_address,
                 fulfillment_method=option.code,
                 items=tuple(RequestedItem(line.product.sku, line.quantity) for line in lines),
+                is_gift=is_gift,
+                gift_message=gift_message,
             ),
             lambda amount_cents: FakePaymentProcessor().charge(amount_cents, payment_token),
         )
