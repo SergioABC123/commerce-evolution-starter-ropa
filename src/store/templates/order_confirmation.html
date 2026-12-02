@@ -12,6 +12,6 @@
   <div class="summary-line"><span>{{ fulfillment_label }}</span><span>{{ order.shipping_cents|money }}</span></div>
   <div class="summary-line total"><span>Total</span><span>{{ order.total_cents|money }}</span></div>
 </section>
-<aside class="summary-card"><h3>Details</h3><p><strong>{{ order.customer_email }}</strong></p><p><strong>Fulfillment:</strong> {{ fulfillment_label }}</p>{% if order.shipping_address %}<p>{{ order.shipping_address }}</p>{% else %}<p class="muted">No shipping address required.</p>{% endif %}<p class="muted">Payment: {{ order.payment_reference }}<br>Status: {{ order.status }}</p></aside>
+<aside class="summary-card"><h3>Details</h3>{% if order.is_gift %}<p><strong>Gift order</strong></p>{% if order.gift_message %}<p><strong>Gift message:</strong> {{ order.gift_message }}</p>{% endif %}{% endif %}<p><strong>{{ order.customer_email }}</strong></p><p><strong>Fulfillment:</strong> {{ fulfillment_label }}</p>{% if order.shipping_address %}<p>{{ order.shipping_address }}</p>{% else %}<p class="muted">No shipping address required.</p>{% endif %}<p class="muted">Payment: {{ order.payment_reference }}<br>Status: {{ order.status }}</p></aside>
 </div>
 {% endblock %}
